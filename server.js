@@ -2,6 +2,7 @@ const express = require('express');
 const app = express();
 const db = require("./db.js");
 
+
 app.use(express.json());
 app.listen(3000,()=>{
     console.log("server jalan bre di localhost:3000");
@@ -12,18 +13,11 @@ app.get("/",(req,res)=>{
 })
 
 
+
+
 app.get("/daftar_lomba",(req,res)=>{
     const sql ="SELECT * FROM lomba_terdaftar"; 
 
-    db.query(sql, (err,data)=>{
-        if(err){
-            return res.status(500).json({ error: err.message });
-        }
-        res.json(data);
-    })
-})
-app.get("/request_lomba",(req,res)=>{
-    const sql ="SELECT * FROM request_lomba"; 
 
     db.query(sql, (err,data)=>{
         if(err){
@@ -32,11 +26,26 @@ app.get("/request_lomba",(req,res)=>{
         res.json(data);
     })
 })
+
+
+app.get("/request_lomba",(req,res)=>{
+    const sql ="SELECT * FROM request_lomba"; 
+
+
+    db.query(sql, (err,data)=>{
+        if(err){
+            return res.status(500).json({ error: err.message });
+        }
+        res.json(data);
+    })
+})
+
 
 app.post("/request_lomba",(req,res)=>{
     const { link_info_lomba, nama_requester, Nama_lomba, Penyelenggara, Kategori_lomba, } = req.body;
     const sql = "INSERT INTO request_lomba (link_info_lomba, nama_requester,Nama_lomba, Penyelenggara, Kategori_lomba) VALUES (?, ?, ?, ?, ?)";
     const values = [link_info_lomba, nama_requester, Nama_lomba,Penyelenggara,Kategori_lomba,];
+
 
     db.query(sql, values, (err, result) => {
         if(err){
@@ -46,16 +55,20 @@ app.post("/request_lomba",(req,res)=>{
     });
 })
 
+
 app.put('/request_lomba/:id', (req, res) => {
     const { id } = req.params;
     const { link_info_lomba, nama_requester, Nama_lomba,Penyelenggara,Kategori_lomba } = req.body;
     const values = [link_info_lomba, nama_requester, Nama_lomba,Penyelenggara,Kategori_lomba, id];
+
 
     const sql = `
         UPDATE request_lomba
         SET link_info_lomba = ?, nama_requester = ?, Nama_lomba = ?, Penyelenggara = ?, Kategori_lomba = ?
         WHERE id = ?
     `;
+
+
 
 
     db.query(sql, values, (err, result) => {
@@ -70,6 +83,7 @@ app.put('/request_lomba/:id', (req, res) => {
     });
 });
 
+
 app.delete('/request_lomba/:id', (req, res) => {
     const { id } = req.params;
     const sql = 'DELETE FROM request_lomba WHERE id = ?';
@@ -81,3 +95,39 @@ app.delete('/request_lomba/:id', (req, res) => {
         res.json({message: 'Data siswa berhasil dihapus'});
        })
     });
+
+
+    // GET by ID untuk tabel lomba_terdaftar
+app.get("/daftar_lomba/:id", (req, res) => {
+    const { id } = req.params;
+    const sql = "SELECT * FROM lomba_terdaftar WHERE id = ?";
+
+
+    db.query(sql, [id], (err, data) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        if (data.length === 0) {
+            return res.status(404).json({ message: "Data lomba tidak ditemukan" });
+        }
+        res.json(data[0]);
+    });
+});
+
+
+// GET by ID untuk tabel request_lomba
+app.get("/request_lomba/:id", (req, res) => {
+    const { id } = req.params;
+    const sql = "SELECT * FROM request_lomba WHERE id = ?";
+
+
+    db.query(sql, [id], (err, data) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        if (data.length === 0) {
+            return res.status(404).json({ message: "Request lomba tidak ditemukan" });
+        }
+        res.json(data[0]);
+    });
+});
