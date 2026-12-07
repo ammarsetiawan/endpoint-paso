@@ -1,67 +1,87 @@
 # PASO Backend
 
-Panduan untuk menjalankan backend PASO secara lokal menggunakan Node.js dan MySQL dari XAMPP.
+REST API sederhana untuk mengelola data lomba terdaftar dan request lomba menggunakan Node.js, Express, dan MySQL.
+
+## Teknologi
+
+- Node.js
+- Express
+- MySQL
+- `mysql2`
 
 ## Prasyarat
 
-- [Node.js](https://nodejs.org/) terpasang.
-- XAMPP terpasang.
+- [Node.js](https://nodejs.org/) versi yang mendukung package yang digunakan
+- XAMPP atau MySQL/MariaDB
 
-## 1. Jalankan MySQL dari XAMPP
+## Instalasi
 
-1. Buka **XAMPP Control Panel**.
-2. Klik **Start** pada **MySQL**. Jalankan **Apache** juga jika ingin membuka phpMyAdmin melalui browser.
-3. Buka [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
-
-## 2. Buat database dan import `paso.sql`
-
-1. Di phpMyAdmin, pilih **New** lalu buat database bernama `paso` dengan collation `utf8mb4_general_ci`.
-2. Pilih database `paso` yang baru dibuat.
-3. Buka tab **Import**.
-4. Klik **Choose File** dan pilih file `paso.sql` di folder project ini.
-5. Biarkan format **SQL**, lalu klik **Import** atau **Go** di bagian bawah.
-6. Pastikan tabel `lomba_terdaftar` dan `request_lomba` muncul di database `paso`.
-
-File SQL tersebut juga mengisi beberapa data awal.
-
-## 3. Install dependency
-
-Buka terminal di folder project, yaitu folder yang berisi `package.json`, lalu jalankan:
+1. Masuk ke folder proyek.
+2. Jalankan MySQL dari XAMPP.
+3. Buat database `paso` di phpMyAdmin.
+4. Import file `paso.sql` ke database `paso`.
+5. Install dependency dan jalankan server:
 
 ```bash
 npm install
-```
-
-## 4. Jalankan backend
-
-```bash
 npm start
 ```
 
-Backend berjalan di [http://localhost:3000](http://localhost:3000). Biarkan terminal tetap terbuka selama backend digunakan.
+Backend tersedia di `http://localhost:3000`.
 
-Konfigurasi MySQL saat ini ada di `db.js`:
+## Konfigurasi Database
 
-- Host: `localhost`
-- User: `root`
-- Password: kosong
-- Database: `paso`
-- Port MySQL default: `3306`
+Konfigurasi koneksi saat ini ada di `db.js`:
 
-Jika kredensial atau port MySQL XAMPP berbeda, sesuaikan konfigurasi tersebut sebelum menjalankan backend.
+| Properti | Nilai |
+| --- | --- |
+| Host | `localhost` |
+| User | `root` |
+| Password | Kosong |
+| Database | `paso` |
+| Port | `3000` |
 
-## Endpoint
+Sesuaikan nilai tersebut jika konfigurasi MySQL atau MariaDB berbeda.
+
+## Struktur Data
+
+### Tabel `lomba_terdaftar`
+
+| Kolom | Deskripsi |
+| --- | --- |
+| `id` | ID lomba |
+| `Nama_lomba` | Nama lomba |
+| `Penyelenggara` | Penyelenggara lomba |
+| `Kategori_lomba` | Kategori lomba |
+| `waktu_lomba` | Waktu pelaksanaan |
+| `Tempat` | Tempat atau media pelaksanaan |
+| `link_info_lomba` | Tautan informasi lomba |
+
+### Tabel `request_lomba`
+
+| Kolom | Deskripsi |
+| --- | --- |
+| `id` | ID request |
+| `link_info_lomba` | Tautan informasi lomba |
+| `nama_requester` | Nama pemohon |
+| `Nama_lomba` | Nama lomba |
+| `Penyelenggara` | Penyelenggara lomba |
+| `Kategori_lomba` | Kategori lomba |
+
+## Endpoint API
 
 | Method | URL | Keterangan |
 | --- | --- | --- |
-| `GET` | `/` | Cek halaman utama backend |
-| `GET` | `/daftar_lomba` | Melihat daftar lomba |
-| `GET` | `/request_lomba` | Melihat request lomba |
+| `GET` | `/` | Menampilkan halaman utama |
+| `GET` | `/daftar_lomba` | Menampilkan semua lomba terdaftar |
+| `GET` | `/daftar_lomba/:id` | Menampilkan lomba berdasarkan ID |
+| `GET` | `/request_lomba` | Menampilkan semua request lomba |
+| `GET` | `/request_lomba/:id` | Menampilkan request lomba berdasarkan ID |
 | `POST` | `/request_lomba` | Menambahkan request lomba |
-| `PUT` | `/request_lomba/:id` | Mengubah data request lomba |
+| `PUT` | `/request_lomba/:id` | Mengubah request lomba |
 | `DELETE` | `/request_lomba/:id` | Menghapus request lomba |
 
-Untuk request `POST`, gunakan `Content-Type: application/json` dan kirim semua field wajib, tanpa koma setelah field terakhir:
+Format JSON:
 
 ```json
 {
@@ -75,7 +95,8 @@ Untuk request `POST`, gunakan `Content-Type: application/json` dan kirim semua f
 
 ## Troubleshooting
 
-- **Database connection error**: pastikan MySQL di XAMPP aktif dan konfigurasi di `db.js` sesuai.
-- **Database `paso` tidak ditemukan**: buat database `paso` terlebih dahulu sebelum import.
-- **Tabel tidak ditemukan**: import `paso.sql` ke database `paso`, bukan ke database lain.
-- **Port 3000 sudah digunakan**: hentikan proses lain yang memakai port tersebut sebelum menjalankan backend.
+- Pastikan MySQL dari XAMPP sudah aktif.
+- Pastikan database bernama `paso` sudah dibuat.
+- Import `paso.sql` ke database `paso`, bukan database lain.
+- Pastikan kredensial dan port di `db.js` sesuai.
+- Jika port `3000` sudah digunakan, hentikan proses lain yang memakai port tersebut atau ubah port pada `server.js`.
